@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import CameraPreview from "../components/CameraPreview";
 import FilterButtons from "../components/FilterButtons";
@@ -6,26 +6,39 @@ import UploadStatus from "../components/UploadStatus";
 import FrameSelector from "../components/FrameSelector";
 import { uploadPhotoToServer } from "../api/photoApi";
 import photoLayouts from "../config/photoLayouts.js";
+import { usePhotoStore } from "../store/photoStore";
 
 export default function CameraPage() {
 	const webcamRef = useRef(null);
 	const capturedRef = useRef([]); // sinkronisasi data antar state
 	const navigate = useNavigate();
 
-	const [image, setImage] = useState(null);
-	const [capturedImages, setCapturedImages] = useState([]);
-	const [filter, setFilter] = useState("none");
-	const [layout, setLayout] = useState("single");
-	const [uploadMessage, setUploadMessage] = useState("");
-	const [isUploading, setIsUploading] = useState(false);
-
-	const [countdown, setCountdown] = useState(0);
-	const [isCapturing, setIsCapturing] = useState(false);
-	const [activeIndex, setActiveIndex] = useState(0);
-	const [flash, setFlash] = useState(false);
+	// ================== ZUSTAND STATE ==================
+	const {
+		image,
+		setImage,
+		capturedImages,
+		setCapturedImages,
+		filter,
+		setFilter,
+		layout,
+		setLayout,
+		uploadMessage,
+		setUploadMessage,
+		isUploading,
+		setIsUploading,
+		countdown,
+		setCountdown,
+		isCapturing,
+		setIsCapturing,
+		activeIndex,
+		setActiveIndex,
+		flash,
+		setFlash,
+		reset,
+	} = usePhotoStore();
 
 	const countMap = { single: 1, grid4: 4, strip6: 6 };
-
 	const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 	// ================== START SEQUENCE ==================
@@ -125,11 +138,11 @@ export default function CameraPage() {
 
 	// ================== COMPOSE FRAME ==================
 	const composeFrame = async (images, layoutKey) => {
-		const layout = photoLayouts[layoutKey];
-		if (!layout) throw new Error(`Layout ${layoutKey} tidak ditemukan`);
+		const layoutConf = photoLayouts[layoutKey];
+		if (!layoutConf) throw new Error(`Layout ${layoutKey} tidak ditemukan`);
 
 		const { cols, rows, photoWidth, photoHeight, gap, margin, footer } =
-			layout;
+			layoutConf;
 
 		// Dimensi dasar frame
 		const totalWidth = cols * photoWidth + (cols - 1) * gap + margin * 2;
@@ -186,30 +199,10 @@ export default function CameraPage() {
 			)
 		);
 
-		// Footer text (judul photobooth)
-		// ctx.fillStyle = "#333";
-		// ctx.font = "bold 36px Poppins, sans-serif";
-		// ctx.textAlign = "center";
-		// ctx.fillText(
-		// 	footer?.text || "PhotoBooth Memories",
-		// 	canvas.width / 2,
-		// 	canvas.height - 25
-		// );
-
-		return canvas.toDataURL("image/jpeg", layout.quality || 0.95);
+		return canvas.toDataURL("image/jpeg", layoutConf.quality || 0.95);
 	};
 
 	// ================== RESET & UPLOAD ==================
-	const reset = () => {
-		setImage(null);
-		setCapturedImages([]);
-		capturedRef.current = [];
-		setUploadMessage("");
-		setIsCapturing(false);
-		setActiveIndex(0);
-		setCountdown(0);
-	};
-
 	const saveToServer = async () => {
 		if (!image) return;
 		setIsUploading(true);

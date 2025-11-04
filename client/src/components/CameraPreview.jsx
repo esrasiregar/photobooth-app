@@ -26,13 +26,14 @@ export default function CameraPreview({
 
 	return (
 		<div
-			className="relative bg-black border-4 border-gray-700 rounded-2xl shadow-lg overflow-hidden"
+			className="relative bg-black border-4 border-gray-700 rounded-2xl shadow-lg overflow-hidden mx-auto"
 			style={{
 				display: "grid",
 				gridTemplateColumns: `repeat(${cols}, 1fr)`,
 				gap: "4px",
-				width: totalWidth,
-				height: totalHeight,
+				maxHeight: "80vh",
+				aspectRatio: `${(cols * 5) / (rows * 4)}`, // total grid ratio tetap 5:4 per foto
+				width: "auto",
 			}}
 		>
 			{[...Array(cols * rows)].map((_, i) => {
@@ -50,12 +51,14 @@ export default function CameraPreview({
 								screenshotFormat="image/jpeg"
 								videoConstraints={{
 									facingMode: "user",
-									width: totalWidth / cols,
-									height: totalHeight / rows,
+									width: 1000,
+									height: 800, // 5:4 ratio
+									aspectRatio: 1.25,
 								}}
 								style={{
 									width: "100%",
-									height: "100%",
+									height: "auto", // jangan pakai height: 100% agar tidak dipaksa fit
+									aspectRatio: "5 / 4", // pastikan proporsional
 									objectFit: "cover",
 									filter: filterStyles[filter],
 									opacity: showAllLive
